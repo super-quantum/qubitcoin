@@ -51,9 +51,10 @@ each new template.
 root, time, bits, nonce), serialized as for task 0. It does not include the task data
 or its length prefix.
 
-The code is derived from `hashPrevBlock` and is the same for every nonce. The syndrome
-is derived from `SHA256(prefix80)`. Both seeds are used as raw bytes in serialization
-order.
+Both the code and the syndrome are derived from `SHA256(prefix80)` using distinct
+domain-separation tags (`QubitcoinDeqode/code` and `QubitcoinDeqode/syndrome`), so
+every nonce defines an independent stabilizer code as well as syndrome. The seed is
+used as raw bytes in serialization order.
 
 ### Hash stream
 
@@ -121,7 +122,7 @@ A template for task 1 (`"task_id": 1`) has a `task` object like:
     "n": 288,
     "r": 187,
     "gate_multiplier": 24,
-    "code_seed": "hashPrevBlock",
+    "code_seed": "sha256(header[0:80])",
     "syndrome_seed": "sha256(header[0:80])",
     "acceptance_preimage": "header[0:80] || witness",
     "w": 45,

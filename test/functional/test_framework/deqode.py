@@ -123,12 +123,13 @@ def header_prefix80(header):
 
 
 def instance_from_header(header, sizing):
-    """(col_x, col_z, syndrome) for a header. The code is seeded by hashPrevBlock and
-    the syndrome by SHA256 of the 80-byte header."""
+    """(col_x, col_z, syndrome) for a header. Both the code and the syndrome are
+    seeded by SHA256 of the 80-byte header under distinct domain tags."""
+    seed = hashlib.sha256(header_prefix80(header)).digest()
     col_x, col_z = derive_columns(sizing["n"], sizing["r"],
-                                  ser_uint256(header.hashPrevBlock),
+                                  seed,
                                   sizing["gate_multiplier"])
-    syn = derive_syndrome(sizing["r"], hashlib.sha256(header_prefix80(header)).digest())
+    syn = derive_syndrome(sizing["r"], seed)
     return col_x, col_z, syn
 
 

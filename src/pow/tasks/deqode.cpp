@@ -294,14 +294,15 @@ Instance DeriveInstance(const CBlockHeader& header, const Consensus::Params::Deq
     instance.n = params.n;
     instance.r = params.r;
 
-    // The code is seeded from the parent hash, so it is the same for every nonce.
-    DeriveColumns(params.n, params.r, header.hashPrevBlock, params.gate_multiplier,
-                  instance.col_x, instance.col_z);
-
-    // The syndrome is seeded from the whole 80-byte header, nonce included.
+    // Both the code and the syndrome are seeded from the whole 80-byte header, nonce
+    // included. Seeding the code from hashPrevBlock alone would let a miner reuse one
+    // parity-check matrix across many nonces for multi-target decoding (DOOM ISD).
     const std::vector<unsigned char> prefix{HeaderPrefix80(header)};
     unsigned char seed[CSHA256::OUTPUT_SIZE];
     CSHA256().Write(prefix.data(), prefix.size()).Finalize(seed);
+
+    DeriveColumns(params.n, params.r, seed, params.gate_multiplier,
+                  instance.col_x, instance.col_z);
     instance.syndrome = DeriveSyndrome(params.r, seed);
 
     return instance;

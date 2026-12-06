@@ -38,7 +38,7 @@ UniValue TaskTemplateFields(const Consensus::Params& params, const uint8_t task_
         deqode.pushKV("n", sizing.n);
         deqode.pushKV("r", sizing.r);
         deqode.pushKV("gate_multiplier", sizing.gate_multiplier);
-        deqode.pushKV("code_seed", "hashPrevBlock");
+        deqode.pushKV("code_seed", "sha256(header[0:80])");
         deqode.pushKV("syndrome_seed", "sha256(header[0:80])");
         deqode.pushKV("acceptance_preimage", "header[0:80] || witness");
 
