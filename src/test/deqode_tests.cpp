@@ -497,10 +497,13 @@ BOOST_AUTO_TEST_CASE(solver)
         }
     }
 
-    // A solution for one nonce does not solve another.
+    // A solution for one nonce does not solve another, and distinct nonces produce
+    // independent codes (preventing multi-target DOOM ISD on a fixed matrix).
     const auto sizing = Sizing(32, 17, 4);
     const Instance first{DeriveInstance(SolvableHeader(0), sizing)};
     const Instance second{DeriveInstance(SolvableHeader(1), sizing)};
+    BOOST_CHECK(first.col_x != second.col_x || first.col_z != second.col_z);
+    BOOST_CHECK(first.syndrome != second.syndrome);
     Witness error;
     BOOST_REQUIRE(Solve(first, sizing.w_max, rng, 4000, error));
     BOOST_CHECK(Syndrome(second, error) != second.syndrome);
